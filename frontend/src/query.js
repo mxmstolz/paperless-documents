@@ -2,6 +2,7 @@ export const NO_FILTERS = Object.freeze({
   tags: [],
   correspondent: "",
   document_type: "",
+  storage_path: "",
   created_from: "",
   created_to: "",
 });
@@ -12,6 +13,7 @@ export function countFilters(filters) {
     filters.tags.length +
     (filters.correspondent ? 1 : 0) +
     (filters.document_type ? 1 : 0) +
+    (filters.storage_path ? 1 : 0) +
     (filters.created_from || filters.created_to ? 1 : 0)
   );
 }
@@ -24,6 +26,7 @@ export function searchMessage(entryId, text, inbox, filters, page) {
   if (filters.tags.length) message.tags = filters.tags;
   if (filters.correspondent) message.correspondent = Number(filters.correspondent);
   if (filters.document_type) message.document_type = Number(filters.document_type);
+  if (filters.storage_path) message.storage_path = Number(filters.storage_path);
   if (filters.created_from) message.created_from = filters.created_from;
   if (filters.created_to) message.created_to = filters.created_to;
   return message;

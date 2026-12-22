@@ -53,6 +53,7 @@ test("only filters that are set are sent", () => {
     tags: [1, 2],
     correspondent: "3",
     document_type: "4",
+    storage_path: "5",
     created_from: "2026-01-01",
     created_to: "2026-02-01",
   };
@@ -65,10 +66,11 @@ test("only filters that are set are sent", () => {
     tags: [1, 2],
     correspondent: 3,
     document_type: 4,
+    storage_path: 5,
     created_from: "2026-01-01",
     created_to: "2026-02-01",
   });
-  assert.equal(countFilters(filters), 5);
+  assert.equal(countFilters(filters), 6);
   assert.equal(countFilters(NO_FILTERS), 0);
 });
 

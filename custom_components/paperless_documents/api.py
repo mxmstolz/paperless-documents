@@ -63,6 +63,7 @@ class DocumentQuery:
     tags: tuple[int, ...] = ()
     correspondent: int | None = None
     document_type: int | None = None
+    storage_path: int | None = None
     created_from: date | None = None
     created_to: date | None = None
     inbox: bool = False
@@ -102,6 +103,8 @@ class PaperlessClient:
             params["correspondent__id"] = str(query.correspondent)
         if query.document_type is not None:
             params["document_type__id"] = str(query.document_type)
+        if query.storage_path is not None:
+            params["storage_path__id"] = str(query.storage_path)
         if query.created_from is not None:
             params["created__date__gte"] = query.created_from.isoformat()
         if query.created_to is not None:
@@ -130,7 +133,7 @@ class PaperlessClient:
             raise PaperlessError("Unexpected answer from Paperless") from err
 
     async def labels(self, kind: str) -> list[dict[str, Any]]:
-        """Return all tags, correspondents or document types.
+        """Return all tags, correspondents, document types or storage paths.
 
         A Paperless user without the permission to list them can still search,
         so this is no error.
