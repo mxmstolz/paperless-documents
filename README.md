@@ -4,6 +4,14 @@
 
 Search, read and download documents from [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant. This also works on the go, without exposing Paperless itself to the internet: only Home Assistant has to reach the Paperless server.
 
+[![Open Paperless Documents in the Marketplace of your Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mxmstolz&repository=paperless-documents&category=integration)
+
+| Newest documents | Filters | Document |
+|---|---|---|
+| ![Search field and the newest documents on a phone](https://raw.githubusercontent.com/mxmstolz/paperless-documents/main/docs/images/list-en.png) | ![Filters for correspondent, document type, tags and date](https://raw.githubusercontent.com/mxmstolz/paperless-documents/main/docs/images/filter-en.png) | ![A document with its details and the PDF](https://raw.githubusercontent.com/mxmstolz/paperless-documents/main/docs/images/document-en.png) |
+
+![The Paperless panel on a desktop](https://raw.githubusercontent.com/mxmstolz/paperless-documents/main/docs/images/desktop-en.png)
+
 ## Features
 
 - A **Paperless** panel of its own in the sidebar, for phones and desktops
@@ -22,8 +30,12 @@ The integration only reads. It does not change or delete anything in Paperless. 
 
 ## Installation
 
-1. In Home Assistant, go to **Settings → Marketplace → Add from link** and enter `mxmstolz/paperless-documents`.
-2. Install **Paperless Documents**, and restart Home Assistant if it asks you to.
+1. Open the integration in the Marketplace of your Home Assistant:
+
+   [![Open Paperless Documents in the Marketplace of your Home Assistant](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mxmstolz&repository=paperless-documents&category=integration)
+
+   If the Marketplace does not find it, go to **Settings → Marketplace → Add from link** and enter `mxmstolz/paperless-documents`.
+2. Select **Install**, and restart Home Assistant if it asks you to.
 3. Go to **Settings → Devices & services → Add integration** and search for "Paperless Documents".
 
 | Field | Meaning |
