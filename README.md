@@ -1,37 +1,64 @@
 # Paperless Documents
 
-Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant suchen und lesen, auch von unterwegs und ohne Paperless selbst nach außen freizugeben.
+Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant suchen, lesen und herunterladen. Auch von unterwegs, ohne Paperless selbst nach außen freizugeben: Nur Home Assistant muss den Paperless-Server erreichen.
 
-> **Dies ist ein Prototyp.** Er klärt nur eine Frage: Zeigen die Home-Assistant-Apps auf Android und iPhone ein PDF an, das Home Assistant von Paperless durchreicht, und laden sie es herunter? Suche, Filter, mehrere Verbindungen und Freigaben folgen erst in Version 1.
+## Funktionen
+
+- Eigener Bereich **Paperless** in der Seitenleiste, für Handy und Desktop
+- Suche in Titel und Inhalt, dazu Filter für Posteingang, Tags, Korrespondent, Dokumenttyp und Zeitraum
+- PDFs direkt in Home Assistant lesen, mit Zoom
+- Herunterladen, auch in den Home-Assistant-Apps
+- Mehrere Verbindungen, zum Beispiel eine pro Person, die sich einzeln freigeben lassen
+- Deutsch und Englisch
+
+Die Integration liest nur. Sie ändert und löscht nichts in Paperless. Sensoren zum Zustand von Paperless liefert die [offizielle Integration](https://www.home-assistant.io/integrations/paperless_ngx); beide lassen sich zusammen verwenden.
 
 ## Voraussetzungen
 
 - Home Assistant ab 2026.11
-- Paperless-ngx ab 2.19, von Home Assistant aus erreichbar (HTTP genügt)
-- Ein API-Key, am besten von einem Paperless-Benutzer, der nur lesen darf
+- Paperless-ngx ab 2.19
 
 ## Installation
 
-1. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen und die Adresse dieses Repositorys eintragen.
+1. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen und `mxmstolz/paperless-documents` eintragen.
 2. **Paperless Documents** installieren und Home Assistant neu starten, falls es dazu auffordert.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach „Paperless Documents“ suchen und Adresse und API-Key eingeben.
+3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach „Paperless Documents“ suchen.
 
-Danach steht für Administratoren **Paperless** in der Seitenleiste.
+| Feld | Bedeutung |
+|---|---|
+| Name | So heißt die Verbindung im Paperless-Bereich |
+| Adresse | Adresse, unter der Home Assistant Paperless erreicht, zum Beispiel `http://192.168.1.20:8000` |
+| API-Key | In Paperless unter **Mein Profil** |
+| SSL-Zertifikat prüfen | Nur bei einem selbst signierten Zertifikat ausschalten |
 
-## Prototyp testen
+## Wer sieht was?
 
-Bitte in der Home-Assistant-App auf Android und auf dem iPhone:
+- Eine Verbindung zeigt genau die Dokumente, die der Paperless-Benutzer ihres API-Keys sehen darf. Am besten gehört der Key einem Benutzer, der nur Leserechte hat.
+- Zuerst haben nur Administratoren von Home Assistant Zugriff, und zwar auf alle Verbindungen. Weitere Personen gibst du unter **Einstellungen → Geräte & Dienste → Paperless Documents → Konfigurieren** frei.
+- Sobald eine Verbindung freigegeben ist, steht **Paperless** bei allen Benutzern in der Seitenleiste. Wer keine Freigabe hat, sieht dort nur einen Hinweis.
+- Der API-Key bleibt auf dem Home-Assistant-Server. Home Assistant leitet Dokumente nur durch und speichert sie nicht.
+- Bei einer Adresse mit `http://` laufen API-Key und Dokumente unverschlüsselt durch das Netz zwischen Home Assistant und Paperless.
 
-1. Ein Dokument öffnen: Ist das PDF lesbar, lässt es sich blättern und mit + und − zoomen?
-2. **Download A** und **Download B** antippen: Kommt die Datei an, stimmt der Name, lässt sie sich öffnen?
-3. **Anzeige ohne PDF.js** antippen: Ist das PDF zu sehen?
+## Bekannte Einschränkungen
 
-Unten im Bereich läuft ein Protokoll mit, in dem auch Fehler stehen.
+- Auf dem iPhone brauchen Downloads iOS 17 oder neuer.
+- In der Android-App wird die ganze Datei vor dem Speichern in den Arbeitsspeicher geladen. Sehr große Dateien können daran scheitern.
+- Mit Paperless-ngx 2 findet die Suche Wortteile nur, wenn du ein einzelnes Wort eingibst.
+
+## Entfernen
+
+Die Verbindungen unter **Einstellungen → Geräte & Dienste → Paperless Documents** löschen, danach die Integration im Marketplace deinstallieren.
 
 ## Entwicklung
 
-Die Oberfläche liegt in `frontend/src` und wird mit `npm install && npm run build` in die Integration gebaut. Begriffe stehen in [CONTEXT.md](CONTEXT.md), Entscheidungen in [docs/adr](docs/adr).
+Begriffe stehen in [CONTEXT.md](CONTEXT.md), Entscheidungen in [docs/adr](docs/adr). Die Oberfläche liegt in `frontend/src`; der gebaute Stand gehört mit in den Commit:
+
+```bash
+cd frontend && npm ci && npm test && npm run build
+```
+
+Wie die Python-Tests laufen, steht in [.github/workflows/test.yml](.github/workflows/test.yml).
 
 ## Lizenz
 
-[MIT](LICENSE). Enthält [PDF.js](https://mozilla.github.io/pdf.js/) unter Apache-2.0.
+[MIT](LICENSE). Enthält [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0), [Lit](https://lit.dev/) (BSD-3-Clause) und [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache-2.0).

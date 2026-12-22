@@ -4,20 +4,73 @@
       "user": {
         "title": "Paperless-ngx verbinden",
         "data": {
+          "name": "Name",
+          "url": "Adresse",
+          "api_key": "API-Key",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "name": "So heißt diese Verbindung im Paperless-Bereich",
+          "url": "Adresse, unter der Home Assistant Paperless erreicht, zum Beispiel http://192.168.1.20:8000",
+          "api_key": "In Paperless unter „Mein Profil“. Die Verbindung zeigt genau die Dokumente, die dieser Paperless-Benutzer sehen darf.",
+          "verify_ssl": "Nur ausschalten, wenn Paperless ein selbst signiertes Zertifikat verwendet"
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "description": "Bestehende Freigaben bleiben erhalten. Freigegebene Personen sehen dann die Dokumente des neuen API-Keys.",
+        "data": {
           "url": "Adresse",
           "api_key": "API-Key",
           "verify_ssl": "SSL-Zertifikat prüfen"
         },
         "data_description": {
           "url": "Adresse, unter der Home Assistant Paperless erreicht, zum Beispiel http://192.168.1.20:8000",
-          "api_key": "In Paperless unter „Mein Profil“, API-Authentifizierungstoken"
+          "api_key": "In Paperless unter „Mein Profil“. Die Verbindung zeigt genau die Dokumente, die dieser Paperless-Benutzer sehen darf.",
+          "verify_ssl": "Nur ausschalten, wenn Paperless ein selbst signiertes Zertifikat verwendet"
+        }
+      },
+      "reauth_confirm": {
+        "title": "API-Key abgelehnt",
+        "description": "Paperless akzeptiert den API-Key von {name} nicht mehr. Gib einen neuen ein.",
+        "data": {
+          "api_key": "API-Key"
+        },
+        "data_description": {
+          "api_key": "In Paperless unter „Mein Profil“. Die Verbindung zeigt genau die Dokumente, die dieser Paperless-Benutzer sehen darf."
         }
       }
     },
     "error": {
-      "invalid_url": "Gib die vollständige Adresse mit http:// oder https:// an.",
+      "invalid_url": "Gib die vollständige Adresse mit http:// oder https:// ein.",
       "invalid_auth": "Paperless hat den API-Key abgelehnt.",
-      "cannot_connect": "Paperless ist unter dieser Adresse nicht erreichbar."
+      "forbidden": "Der Paperless-Benutzer dieses API-Keys darf keine Dokumente ansehen.",
+      "cannot_connect": "Paperless ist unter dieser Adresse nicht erreichbar.",
+      "not_paperless": "Unter dieser Adresse läuft kein Paperless-ngx, oder die Version wird nicht unterstützt."
+    },
+    "abort": {
+      "already_configured": "Diese Verbindung gibt es schon.",
+      "reconfigure_successful": "Die Verbindung wurde aktualisiert.",
+      "reauth_successful": "Die Verbindung wurde aktualisiert."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "{name} freigeben",
+        "description": "Administratoren haben immer Zugriff. Die hier ausgewählten Personen können alle Dokumente dieser Verbindung lesen und herunterladen.",
+        "data": {
+          "shared_users": "Freigegeben für"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Paperless hat den API-Key abgelehnt."
+    },
+    "cannot_connect": {
+      "message": "Paperless ist nicht nutzbar: {error}"
     }
   }
 }

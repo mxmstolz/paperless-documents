@@ -4,20 +4,73 @@
       "user": {
         "title": "Connect Paperless-ngx",
         "data": {
+          "name": "Name",
+          "url": "Address",
+          "api_key": "API key",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "name": "How this connection is called in the Paperless panel",
+          "url": "Address at which Home Assistant reaches Paperless, for example http://192.168.1.20:8000",
+          "api_key": "In Paperless under My Profile. The connection shows exactly the documents this Paperless user may see.",
+          "verify_ssl": "Turn off only if Paperless uses a self-signed certificate"
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "description": "Whoever this connection is shared with keeps access, and sees the documents of the new API key.",
+        "data": {
           "url": "Address",
           "api_key": "API key",
           "verify_ssl": "Verify SSL certificate"
         },
         "data_description": {
           "url": "Address at which Home Assistant reaches Paperless, for example http://192.168.1.20:8000",
-          "api_key": "In Paperless under My Profile, API Auth Token"
+          "api_key": "In Paperless under My Profile. The connection shows exactly the documents this Paperless user may see.",
+          "verify_ssl": "Turn off only if Paperless uses a self-signed certificate"
+        }
+      },
+      "reauth_confirm": {
+        "title": "API key rejected",
+        "description": "Paperless no longer accepts the API key of {name}. Enter a new one.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "In Paperless under My Profile. The connection shows exactly the documents this Paperless user may see."
         }
       }
     },
     "error": {
       "invalid_url": "Enter the full address including http:// or https://.",
       "invalid_auth": "Paperless rejected the API key.",
-      "cannot_connect": "Paperless cannot be reached at this address."
+      "forbidden": "The Paperless user of this API key may not view documents.",
+      "cannot_connect": "Paperless cannot be reached at this address.",
+      "not_paperless": "There is no Paperless-ngx at this address, or its version is not supported."
+    },
+    "abort": {
+      "already_configured": "This connection already exists.",
+      "reconfigure_successful": "The connection was updated.",
+      "reauth_successful": "The connection was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Share {name}",
+        "description": "Administrators always have access. The people selected here can read and download every document of this connection.",
+        "data": {
+          "shared_users": "Shared with"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_auth": {
+      "message": "Paperless rejected the API key."
+    },
+    "cannot_connect": {
+      "message": "Paperless cannot be used: {error}"
     }
   }
 }

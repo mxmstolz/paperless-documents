@@ -1,0 +1,4 @@
+pytest-homeassistant-custom-component==0.13.375
+# In the versions that Home Assistant itself pins, see the test workflow.
+habluetooth
+home-assistant-frontend
