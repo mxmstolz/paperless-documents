@@ -1,0 +1,103 @@
+const TEXTS = {
+  en: {
+    add_tag: "Add tag",
+    all: "All",
+    back: "Back",
+    clear_filters: "Reset",
+    connection: "Connection",
+    correspondent: "Correspondent",
+    count_many: "{count} documents",
+    count_one: "1 document",
+    created: "Date",
+    details: "Details",
+    document_type: "Document type",
+    download: "Download",
+    download_failed: "Download failed.",
+    download_started: "Saved to Downloads: {name}",
+    downloading: "Downloading…",
+    error_cannot_connect: "Paperless cannot be reached right now.",
+    error_document_not_found: "This document no longer exists, or the API key may not view it.",
+    error_invalid_auth: "Paperless rejected the API key. An administrator has to enter a new one under Settings.",
+    error_not_found: "This connection does not exist, or it is not shared with you.",
+    error_preview: "This document cannot be displayed. You can still download it.",
+    error_password: "This PDF is protected with a password. You can still download it.",
+    error_unknown: "That did not work.",
+    filters: "Filters",
+    from: "From",
+    inbox: "Inbox",
+    load_more: "Show more",
+    loading: "Loading…",
+    menu: "Menu",
+    newest: "Recently added",
+    no_connection: "No Paperless connection is shared with you. An administrator can do that under Settings → Devices & services → Paperless Documents → Configure.",
+    no_preview: "There is no preview for this file type. You can still download it.",
+    no_results: "No documents found.",
+    page: "Page {page} of {pages}",
+    remove_tag: "Remove tag {name}",
+    results: "Results",
+    retry: "Try again",
+    search: "Search title and content",
+    tags: "Tags",
+    to: "To",
+    zoom_in: "Zoom in",
+    zoom_out: "Zoom out",
+  },
+  de: {
+    add_tag: "Tag hinzufügen",
+    all: "Alle",
+    back: "Zurück",
+    clear_filters: "Zurücksetzen",
+    connection: "Verbindung",
+    correspondent: "Korrespondent",
+    count_many: "{count} Dokumente",
+    count_one: "1 Dokument",
+    created: "Datum",
+    details: "Angaben",
+    document_type: "Dokumenttyp",
+    download: "Herunterladen",
+    download_failed: "Herunterladen fehlgeschlagen.",
+    download_started: "Unter Downloads gespeichert: {name}",
+    downloading: "Wird heruntergeladen…",
+    error_cannot_connect: "Paperless ist gerade nicht erreichbar.",
+    error_document_not_found: "Dieses Dokument gibt es nicht mehr, oder der API-Key darf es nicht ansehen.",
+    error_invalid_auth: "Paperless hat den API-Key abgelehnt. Ein Administrator muss unter Einstellungen einen neuen eingeben.",
+    error_not_found: "Diese Verbindung gibt es nicht, oder sie ist nicht für dich freigegeben.",
+    error_preview: "Dieses Dokument lässt sich nicht anzeigen. Du kannst es trotzdem herunterladen.",
+    error_password: "Dieses PDF ist mit einem Passwort geschützt. Du kannst es trotzdem herunterladen.",
+    error_unknown: "Das hat nicht geklappt.",
+    filters: "Filter",
+    from: "Von",
+    inbox: "Posteingang",
+    load_more: "Mehr anzeigen",
+    loading: "Lädt…",
+    menu: "Menü",
+    newest: "Zuletzt hinzugefügt",
+    no_connection: "Für dich ist keine Paperless-Verbindung freigegeben. Ein Administrator kann das unter Einstellungen → Geräte & Dienste → Paperless Documents → Konfigurieren ändern.",
+    no_preview: "Für diesen Dateityp gibt es keine Vorschau. Du kannst die Datei trotzdem herunterladen.",
+    no_results: "Keine Dokumente gefunden.",
+    page: "Seite {page} von {pages}",
+    remove_tag: "Tag {name} entfernen",
+    results: "Treffer",
+    retry: "Erneut versuchen",
+    search: "Titel und Inhalt durchsuchen",
+    tags: "Tags",
+    to: "Bis",
+    zoom_in: "Vergrößern",
+    zoom_out: "Verkleinern",
+  },
+};
+
+export const texts = TEXTS;
+
+/** Return the translation function for a Home Assistant language such as "de-CH". */
+export function translator(language) {
+  const own = TEXTS[(language ?? "").split("-")[0]] ?? TEXTS.en;
+  return (key, values = {}) =>
+    own[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+}
+
+/** Return the text for an error of a WebSocket command. */
+export function errorText(t, error) {
+  const key = `error_${error?.code}`;
+  return key in TEXTS.en ? t(key) : t("error_unknown");
+}

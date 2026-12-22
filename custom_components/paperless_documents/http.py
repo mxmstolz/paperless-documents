@@ -1,4 +1,4 @@
-"""Passes document files from Paperless through to the browser (PROTOTYPE)."""
+"""Passes document files from Paperless through to the browser."""
 
 from __future__ import annotations
 
@@ -7,11 +7,10 @@ from http import HTTPStatus
 from aiohttp import ClientError, hdrs, web
 
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
-from homeassistant.config_entries import ConfigEntryState
-from homeassistant.exceptions import Unauthorized
 
-from .api import PaperlessError
-from .const import DOMAIN
+from .access import async_readable_entry, is_loaded
+from .api import PaperlessAuthError, PaperlessError, PaperlessNotFoundError
+from .const import DOMAIN, LOGGER
 
 KINDS = ("preview", "thumb", "download")
 
@@ -38,21 +37,23 @@ class DocumentFileView(HomeAssistantView):
         self, request: web.Request, entry_id: str, document_id: str, kind: str
     ) -> web.StreamResponse:
         """Stream one file."""
-        if not request[KEY_HASS_USER].is_admin:
-            raise Unauthorized
-        entry = request.app[KEY_HASS].config_entries.async_get_entry(entry_id)
-        if (
-            kind not in KINDS
-            or entry is None
-            or entry.domain != DOMAIN
-            or entry.state is not ConfigEntryState.LOADED
-        ):
+        hass = request.app[KEY_HASS]
+        entry = async_readable_entry(hass, request[KEY_HASS_USER], entry_id)
+        if kind not in KINDS or entry is None:
             return web.Response(status=HTTPStatus.NOT_FOUND)
+        if not is_loaded(entry):
+            return web.Response(status=HTTPStatus.SERVICE_UNAVAILABLE)
 
         try:
             upstream = await entry.runtime_data.open_file(int(document_id), kind)
+        except PaperlessNotFoundError:
+            return web.Response(status=HTTPStatus.NOT_FOUND)
+        except PaperlessAuthError:
+            entry.async_start_reauth(hass)
+            return web.Response(status=HTTPStatus.BAD_GATEWAY)
         except PaperlessError as err:
-            return web.Response(status=HTTPStatus.BAD_GATEWAY, text=str(err))
+            LOGGER.debug("Could not open document %s: %s", document_id, err)
+            return web.Response(status=HTTPStatus.BAD_GATEWAY)
 
         async with upstream:
             attachment = kind == "download" or upstream.content_type not in INLINE_TYPES
@@ -69,21 +70,22 @@ class DocumentFileView(HomeAssistantView):
                 )
             elif attachment:
                 headers[hdrs.CONTENT_DISPOSITION] = "attachment"
-            if upstream.content_length is not None and (
-                hdrs.CONTENT_ENCODING not in upstream.headers
+            if hdrs.CONTENT_ENCODING not in upstream.headers and (
+                length := upstream.headers.get(hdrs.CONTENT_LENGTH)
             ):
-                headers[hdrs.CONTENT_LENGTH] = str(upstream.content_length)
+                headers[hdrs.CONTENT_LENGTH] = length
 
             response = web.StreamResponse(headers=headers)
             await response.prepare(request)
             try:
                 async for chunk in upstream.content.iter_chunked(64 * 1024):
                     await response.write(chunk)
-            except (ClientError, TimeoutError):
+            except (ClientError, TimeoutError) as err:
                 # Too late for an error status: break off so that the browser
                 # does not take the partial file for a complete one.
+                LOGGER.debug("Document %s broke off: %s", document_id, err)
                 if request.transport is not None:
                     request.transport.abort()
-                raise
+                return response
             await response.write_eof()
             return response
