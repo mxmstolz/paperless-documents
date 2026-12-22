@@ -1,64 +1,66 @@
 # Paperless Documents
 
-Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant suchen, lesen und herunterladen. Auch von unterwegs, ohne Paperless selbst nach außen freizugeben: Nur Home Assistant muss den Paperless-Server erreichen.
+**English** | [Deutsch](README.de.md)
 
-## Funktionen
+Search, read and download documents from [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant. This also works on the go, without exposing Paperless itself to the internet: only Home Assistant has to reach the Paperless server.
 
-- Eigener Bereich **Paperless** in der Seitenleiste, für Handy und Desktop
-- Suche in Titel und Inhalt, dazu Filter für Posteingang, Tags, Korrespondent, Dokumenttyp und Zeitraum
-- PDFs direkt in Home Assistant lesen, mit Zoom
-- Herunterladen, auch in den Home-Assistant-Apps
-- Mehrere Verbindungen, zum Beispiel eine pro Person, die sich einzeln freigeben lassen
-- Deutsch und Englisch
+## Features
 
-Die Integration liest nur. Sie ändert und löscht nichts in Paperless. Sensoren zum Zustand von Paperless liefert die [offizielle Integration](https://www.home-assistant.io/integrations/paperless_ngx); beide lassen sich zusammen verwenden.
+- A **Paperless** panel of its own in the sidebar, for phones and desktops
+- Search in title and content, with filters for inbox, tags, correspondent, document type and date
+- Read PDFs right in Home Assistant, with zoom
+- Download documents, also in the Home Assistant apps
+- Several connections, for example one per person, each of which can be shared separately
+- English and German
 
-## Voraussetzungen
+The integration only reads. It does not change or delete anything in Paperless. For sensors that monitor Paperless, use the [official integration](https://www.home-assistant.io/integrations/paperless_ngx); both can be used side by side.
 
-- Home Assistant ab 2026.11
-- Paperless-ngx ab 2.19
+## Requirements
+
+- Home Assistant 2026.11 or newer
+- Paperless-ngx 2.19 or newer
 
 ## Installation
 
-1. In Home Assistant **Einstellungen → Marketplace → Über Link hinzufügen** öffnen und `mxmstolz/paperless-documents` eintragen.
-2. **Paperless Documents** installieren und Home Assistant neu starten, falls es dazu auffordert.
-3. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach „Paperless Documents“ suchen.
+1. In Home Assistant, go to **Settings → Marketplace → Add from link** and enter `mxmstolz/paperless-documents`.
+2. Install **Paperless Documents**, and restart Home Assistant if it asks you to.
+3. Go to **Settings → Devices & services → Add integration** and search for "Paperless Documents".
 
-| Feld | Bedeutung |
+| Field | Meaning |
 |---|---|
-| Name | So heißt die Verbindung im Paperless-Bereich |
-| Adresse | Adresse, unter der Home Assistant Paperless erreicht, zum Beispiel `http://192.168.1.20:8000` |
-| API-Key | In Paperless unter **Mein Profil** |
-| SSL-Zertifikat prüfen | Nur bei einem selbst signierten Zertifikat ausschalten |
+| Name | How the connection is called in the Paperless panel |
+| Address | Address at which Home Assistant reaches Paperless, for example `http://192.168.1.20:8000` |
+| API key | In Paperless under **My Profile** |
+| Verify SSL certificate | Turn off only for a self-signed certificate |
 
-## Wer sieht was?
+## Who can see what?
 
-- Eine Verbindung zeigt genau die Dokumente, die der Paperless-Benutzer ihres API-Keys sehen darf. Am besten gehört der Key einem Benutzer, der nur Leserechte hat.
-- Zuerst haben nur Administratoren von Home Assistant Zugriff, und zwar auf alle Verbindungen. Weitere Personen gibst du unter **Einstellungen → Geräte & Dienste → Paperless Documents → Konfigurieren** frei.
-- Sobald eine Verbindung freigegeben ist, steht **Paperless** bei allen Benutzern in der Seitenleiste. Wer keine Freigabe hat, sieht dort nur einen Hinweis.
-- Der API-Key bleibt auf dem Home-Assistant-Server. Home Assistant leitet Dokumente nur durch und speichert sie nicht.
-- Bei einer Adresse mit `http://` laufen API-Key und Dokumente unverschlüsselt durch das Netz zwischen Home Assistant und Paperless.
+- A connection shows exactly the documents that the Paperless user of its API key may see. Ideally, the key belongs to a user with read permissions only.
+- At first, only Home Assistant administrators have access, and they have access to all connections. To share a connection with other people, go to **Settings → Devices & services → Paperless Documents → Configure**.
+- Once a connection is shared, **Paperless** appears in the sidebar of all users. Those without access only see a notice there.
+- The API key stays on the Home Assistant server. Home Assistant passes documents through and does not store them.
+- With an `http://` address, the API key and the documents travel unencrypted through the network between Home Assistant and Paperless.
 
-## Bekannte Einschränkungen
+## Known limitations
 
-- Auf dem iPhone brauchen Downloads iOS 17 oder neuer.
-- In der Android-App wird die ganze Datei vor dem Speichern in den Arbeitsspeicher geladen. Sehr große Dateien können daran scheitern.
-- Mit Paperless-ngx 2 findet die Suche Wortteile nur, wenn du ein einzelnes Wort eingibst.
+- On the iPhone, downloads need iOS 17 or newer.
+- The Android app loads the whole file into memory before saving it. Very large files can fail because of that.
+- With Paperless-ngx 2, the search only finds parts of words if you enter a single word.
 
-## Entfernen
+## Removal
 
-Die Verbindungen unter **Einstellungen → Geräte & Dienste → Paperless Documents** löschen, danach die Integration im Marketplace deinstallieren.
+Delete the connections under **Settings → Devices & services → Paperless Documents**, then uninstall the integration in the Marketplace.
 
-## Entwicklung
+## Development
 
-Begriffe stehen in [CONTEXT.md](CONTEXT.md), Entscheidungen in [docs/adr](docs/adr). Die Oberfläche liegt in `frontend/src`; der gebaute Stand gehört mit in den Commit:
+The glossary ([CONTEXT.md](CONTEXT.md)) and the decision records ([docs/adr](docs/adr)) are in German. The source of the panel is in `frontend/src`; its build output has to be part of the commit:
 
 ```bash
 cd frontend && npm ci && npm test && npm run build
 ```
 
-Wie die Python-Tests laufen, steht in [.github/workflows/test.yml](.github/workflows/test.yml).
+See [.github/workflows/test.yml](.github/workflows/test.yml) for how to run the Python tests. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/).
 
-## Lizenz
+## License
 
-[MIT](LICENSE). Enthält [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0), [Lit](https://lit.dev/) (BSD-3-Clause) und [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache-2.0).
+[MIT](LICENSE). Contains [PDF.js](https://mozilla.github.io/pdf.js/) (Apache-2.0), [Lit](https://lit.dev/) (BSD-3-Clause) and [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache-2.0).
