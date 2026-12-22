@@ -117,7 +117,7 @@ async def ws_labels(
     hass: HomeAssistant, client: PaperlessClient, msg: dict[str, Any]
 ) -> dict[str, Any]:
     """Return everything a document can be filed under."""
-    kinds = ("tags", "correspondents", "document_types")
+    kinds = ("tags", "correspondents", "document_types", "storage_paths")
     return dict(
         zip(
             kinds,
@@ -135,6 +135,7 @@ async def ws_labels(
         vol.Optional("tags", default=list): [cv.positive_int],
         vol.Optional("correspondent"): cv.positive_int,
         vol.Optional("document_type"): cv.positive_int,
+        vol.Optional("storage_path"): cv.positive_int,
         vol.Optional("created_from"): cv.date,
         vol.Optional("created_to"): cv.date,
         vol.Optional("inbox", default=False): bool,
@@ -153,6 +154,7 @@ async def ws_search(
             tags=tuple(msg["tags"]),
             correspondent=msg.get("correspondent"),
             document_type=msg.get("document_type"),
+            storage_path=msg.get("storage_path"),
             created_from=msg.get("created_from"),
             created_to=msg.get("created_to"),
             inbox=msg["inbox"],

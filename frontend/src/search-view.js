@@ -180,7 +180,8 @@ class PaperlessSearchView extends LitElement {
 
   #renderFilters() {
     const { t, labels } = this;
-    const { tags, correspondent, document_type, created_from, created_to } = this._filters;
+    const { tags, correspondent, document_type, storage_path, created_from, created_to } =
+      this._filters;
     const chosen = labels.tags.filter(({ id }) => tags.includes(id));
     const select = (name, options, value) => html`
       <label>${t(name)}
@@ -196,6 +197,7 @@ class PaperlessSearchView extends LitElement {
       <div class="filters">
         ${select("correspondent", labels.correspondents, correspondent)}
         ${select("document_type", labels.document_types, document_type)}
+        ${select("storage_path", labels.storage_paths, storage_path)}
         <label>${t("tags")}
           <select .value=${""} @change=${(ev) => {
             const id = Number(ev.target.value);

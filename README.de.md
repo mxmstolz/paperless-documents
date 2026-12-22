@@ -7,7 +7,7 @@ Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant
 ## Funktionen
 
 - Eigener Bereich **Paperless** in der Seitenleiste, für Handy und Desktop
-- Suche in Titel und Inhalt, dazu Filter für Posteingang, Tags, Korrespondent, Dokumenttyp und Zeitraum
+- Suche in Titel und Inhalt, dazu Filter für Posteingang, Tags, Korrespondent, Dokumenttyp, Speicherpfad und Zeitraum
 - PDFs direkt in Home Assistant lesen, mit Zoom
 - Herunterladen, auch in den Home-Assistant-Apps
 - Mehrere Verbindungen, zum Beispiel eine pro Person, die sich einzeln freigeben lassen

@@ -7,7 +7,7 @@ Search, read and download documents from [Paperless-ngx](https://docs.paperless-
 ## Features
 
 - A **Paperless** panel of its own in the sidebar, for phones and desktops
-- Search in title and content, with filters for inbox, tags, correspondent, document type and date
+- Search in title and content, with filters for inbox, tags, correspondent, document type, storage path and date
 - Read PDFs right in Home Assistant, with zoom
 - Download documents, also in the Home Assistant apps
 - Several connections, for example one per person, each of which can be shared separately

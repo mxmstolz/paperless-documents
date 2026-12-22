@@ -6,7 +6,12 @@ import { parsePath } from "./query.js";
 import "./search-view.js";
 import { icon, shared } from "./styles.js";
 
-const NO_LABELS = Object.freeze({ tags: [], correspondents: [], document_types: [] });
+const NO_LABELS = Object.freeze({
+  tags: [],
+  correspondents: [],
+  document_types: [],
+  storage_paths: [],
+});
 
 /**
  * The Paperless panel. Its address is /paperless/<connection>/<document>, so that the

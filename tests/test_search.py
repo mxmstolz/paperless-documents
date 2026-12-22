@@ -67,6 +67,7 @@ async def test_all_filters(
         tags=[1, 2],
         correspondent=3,
         document_type=4,
+        storage_path=5,
         created_from="2026-01-01",
         created_to="2026-12-31",
         inbox=True,
@@ -79,6 +80,7 @@ async def test_all_filters(
         "tags__id__all": "1,2",
         "correspondent__id": "3",
         "document_type__id": "4",
+        "storage_path__id": "5",
         "created__date__gte": "2026-01-01",
         "created__date__lte": "2026-12-31",
         "is_in_inbox": "true",
@@ -173,6 +175,10 @@ async def test_labels(
         json={"count": 1, "next": None, "results": [{"id": 3, "name": "Stadtwerke"}]},
     )
     paperless.get(f"{URL}/api/document_types/", status=403)
+    paperless.get(
+        f"{URL}/api/storage_paths/",
+        json={"count": 1, "next": None, "results": [{"id": 5, "name": "Verträge"}]},
+    )
     await setup_entry(hass, entry)
     ws = await hass_ws_client(hass)
     await ws.send_json_auto_id(
@@ -184,6 +190,9 @@ async def test_labels(
         {"id": 3, "name": "Stadtwerke", "color": None, "text_color": None}
     ]
     assert result["document_types"] == []
+    assert result["storage_paths"] == [
+        {"id": 5, "name": "Verträge", "color": None, "text_color": None}
+    ]
 
 
 @pytest.mark.parametrize(
