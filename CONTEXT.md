@@ -12,8 +12,12 @@ _Avoid_: Backend, Archiv
 Ein in Paperless abgelegtes Schriftstück samt Titel, Datum und Zuordnungen.
 _Avoid_: Datei, Scan, PDF
 
+**Posteingang**:
+Die Dokumente, die in Paperless als neu markiert und noch nicht einsortiert sind.
+_Avoid_: Inbox, Neueste (das sind die zuletzt hinzugefügten Dokumente)
+
 **Verbindung**:
-Die in Home Assistant hinterlegte Zuordnung zu genau einem Paperless-Server und genau einem Paperless-Benutzer.
+Die in Home Assistant hinterlegte Zuordnung zu genau einem Paperless-Server und genau einem Paperless-Benutzer. Es kann mehrere Verbindungen geben, jede mit eigenen Freigaben.
 _Avoid_: Konto, Instanz
 
 **Paperless-Benutzer**:
