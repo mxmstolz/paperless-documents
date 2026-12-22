@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Paperless-ngx verbinden",
+        "data": {
+          "url": "Adresse",
+          "api_key": "API-Key",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "url": "Adresse, unter der Home Assistant Paperless erreicht, zum Beispiel http://192.168.1.20:8000",
+          "api_key": "In Paperless unter „Mein Profil“, API-Authentifizierungstoken"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Gib die vollständige Adresse mit http:// oder https:// an.",
+      "invalid_auth": "Paperless hat den API-Key abgelehnt.",
+      "cannot_connect": "Paperless ist unter dieser Adresse nicht erreichbar."
+    }
+  }
+}
