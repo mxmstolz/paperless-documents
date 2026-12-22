@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.1.0
+
+Dokumente lassen sich jetzt auch nach Speicherpfad filtern.
+
+### Neu
+
+- Filter für den **Speicherpfad**, kombinierbar mit der Suche und allen anderen Filtern
+
+### Hinweis
+
+- Der Paperless-Benutzer des API-Keys muss Speicherpfade ansehen dürfen. Sonst steht in der Auswahl nur „Alle“.
+
 ## 1.0.0
 
 Dokumente aus Paperless-ngx in Home Assistant suchen, lesen und herunterladen, auch von unterwegs. Paperless selbst muss dafür nicht von außen erreichbar sein.
