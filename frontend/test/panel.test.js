@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { androidBus, fileName } from "../src/download.js";
 import { errorText, texts, translator } from "../src/i18n.js";
 import { NO_FILTERS, countFilters, parsePath, searchMessage } from "../src/query.js";
+import { processed, upload } from "../src/upload.js";
 
 test("both languages have the same texts and placeholders", () => {
   assert.deepEqual(Object.keys(texts.de).sort(), Object.keys(texts.en).sort());
@@ -79,4 +80,32 @@ test("the address names connection and document", () => {
   assert.deepEqual(parsePath("/abc"), { entryId: "abc", documentId: undefined });
   assert.deepEqual(parsePath("/abc/x1"), { entryId: "abc", documentId: undefined });
   assert.deepEqual(parsePath(undefined), { entryId: undefined, documentId: undefined });
+});
+
+test("an upload names the file and reports why it failed", async () => {
+  const calls = [];
+  const hass = (ok, answer) => ({
+    fetchWithAuth: async (...args) => {
+      calls.push(args);
+      return { ok, json: async () => answer };
+    },
+  });
+  const file = { name: "Müller.pdf" };
+  assert.equal(await upload(hass(true, { task_id: "t" }), "e", file), "t");
+  assert.equal(calls[0][0], "/api/paperless_documents/e/upload");
+  assert.equal(calls[0][1].headers["X-File-Name"], "M%C3%BCller.pdf");
+  assert.equal(calls[0][1].body, file);
+  await assert.rejects(upload(hass(false, { code: "upload_rejected" }), "e", file), {
+    code: "upload_rejected",
+  });
+});
+
+test("waiting for an upload ends with its result, or when nobody waits", async () => {
+  const wait = (answers, waiting = () => true) =>
+    processed({ callWS: async () => ({ status: answers.shift() }) }, "e", "t", waiting, 0, 3);
+  assert.equal(await wait(["pending", "success"]), "success");
+  assert.equal(await wait(["failure"]), "failure");
+  assert.equal(await wait(["unknown", "success"]), undefined);
+  assert.equal(await wait(["pending", "pending", "pending", "success"]), undefined);
+  assert.equal(await wait(["success"], () => false), undefined);
 });

@@ -2,7 +2,7 @@
 
 [English](README.md) | **Deutsch**
 
-Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant suchen, lesen und herunterladen. Auch von unterwegs, ohne Paperless selbst nach außen freizugeben: Nur Home Assistant muss den Paperless-Server erreichen.
+Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant suchen, lesen, herunterladen und hochladen. Auch von unterwegs, ohne Paperless selbst nach außen freizugeben: Nur Home Assistant muss den Paperless-Server erreichen.
 
 [![Paperless Documents im Marketplace deines Home Assistant öffnen](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=mxmstolz&repository=paperless-documents&category=integration)
 
@@ -18,10 +18,11 @@ Dokumente aus [Paperless-ngx](https://docs.paperless-ngx.com/) in Home Assistant
 - Suche in Titel und Inhalt, dazu Filter für Posteingang, Tags, Korrespondent, Dokumenttyp, Speicherpfad und Zeitraum
 - PDFs direkt in Home Assistant lesen, mit Zoom
 - Herunterladen, auch in den Home-Assistant-Apps
+- Dokumente hochladen, zum Beispiel ein PDF vom Handy. Anfangs aus, pro Verbindung einschaltbar
 - Mehrere Verbindungen, zum Beispiel eine pro Person, die sich einzeln freigeben lassen
 - Deutsch und Englisch
 
-Die Integration liest nur. Sie ändert und löscht nichts in Paperless. Sensoren zum Zustand von Paperless liefert die [offizielle Integration](https://www.home-assistant.io/integrations/paperless_ngx); beide lassen sich zusammen verwenden.
+Abgesehen vom Hochladen liest die Integration nur. Sie ändert und löscht nichts in Paperless. Sensoren zum Zustand von Paperless liefert die [offizielle Integration](https://www.home-assistant.io/integrations/paperless_ngx); beide lassen sich zusammen verwenden.
 
 ## Voraussetzungen
 
@@ -47,8 +48,11 @@ Die Integration liest nur. Sie ändert und löscht nichts in Paperless. Sensoren
 
 ## Wer sieht was?
 
-- Eine Verbindung zeigt genau die Dokumente, die der Paperless-Benutzer ihres API-Keys sehen darf. Am besten gehört der Key einem Benutzer, der nur Leserechte hat.
+- Eine Verbindung zeigt genau die Dokumente, die der Paperless-Benutzer ihres API-Keys sehen darf. Am besten gehört der Key einem Benutzer, der nur Leserechte hat. Zum Hochladen kommt das Recht dazu, Dokumente hinzuzufügen.
 - Zuerst haben nur Administratoren von Home Assistant Zugriff, und zwar auf alle Verbindungen. Weitere Personen gibst du unter **Einstellungen → Geräte & Dienste → Paperless Documents → Konfigurieren** frei.
+- An derselben Stelle kannst du das **Hochladen erlauben**. Das gilt dann für alle, die Zugriff auf die Verbindung haben. Ein hochgeladenes Dokument gehört dem Paperless-Benutzer des API-Keys; ob andere es sehen, bestimmen die Rechte in Paperless.
+- In Paperless-ngx 2 darf jeder API-Key Dokumente hinzufügen, auch einer mit reinen Leserechten. Dort verhindert nur dieser Schalter das Hochladen über Home Assistant.
+- Darf der Paperless-Benutzer auch Aufgaben ansehen, meldet der Paperless-Bereich, wann ein hochgeladenes Dokument verarbeitet ist, und aktualisiert die Liste.
 - Sobald eine Verbindung freigegeben ist, steht **Paperless** bei allen Benutzern in der Seitenleiste. Wer keine Freigabe hat, sieht dort nur einen Hinweis.
 - Der API-Key bleibt auf dem Home-Assistant-Server. Home Assistant leitet Dokumente nur durch und speichert sie nicht.
 - Bei einer Adresse mit `http://` laufen API-Key und Dokumente unverschlüsselt durch das Netz zwischen Home Assistant und Paperless.

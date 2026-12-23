@@ -1,12 +1,13 @@
-"""Read-only client for Paperless-ngx."""
+"""Client for Paperless-ngx. It reads and adds documents, but never changes any."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import AsyncIterable, AsyncIterator, Mapping
 from dataclasses import dataclass
 from datetime import date
 import re
 from typing import Any
+from uuid import uuid4
 
 from aiohttp import ClientError, ClientResponse, ClientSession, ClientTimeout
 
@@ -53,6 +54,10 @@ class PaperlessForbiddenError(PaperlessError):
 
 class PaperlessNotFoundError(PaperlessError):
     """The document does not exist or is hidden from the Paperless user."""
+
+
+class PaperlessRejectedError(PaperlessError):
+    """Paperless does not take this file."""
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -185,7 +190,75 @@ class PaperlessClient:
             raise
         return response
 
+    async def upload(self, name: str, size: int, content: AsyncIterable[bytes]) -> str:
+        """Hand over a file and return the id of the task that turns it into a document."""
+        boundary = uuid4().hex
+        name = re.sub(r"[\r\n]", " ", name).replace("\\", "\\\\").replace('"', '\\"')
+        head = (
+            f"--{boundary}\r\n"
+            f'Content-Disposition: form-data; name="document"; filename="{name}"\r\n'
+            "Content-Type: application/octet-stream\r\n\r\n"
+        ).encode()
+        tail = f"\r\n--{boundary}--\r\n".encode()
+
+        async def body() -> AsyncIterator[bytes]:
+            yield head
+            async for chunk in content:
+                yield chunk
+            yield tail
+
+        try:
+            async with self._session.post(
+                f"{self._url}/api/documents/post_document/",
+                data=body(),
+                headers={
+                    **self._auth,
+                    "Accept": ACCEPT,
+                    "Content-Type": f"multipart/form-data; boundary={boundary}",
+                    # Paperless takes a form of unknown length for an empty one.
+                    "Content-Length": str(len(head) + size + len(tail)),
+                },
+                timeout=FILE_TIMEOUT,
+                # A redirect would turn this into a request without the file.
+                allow_redirects=False,
+            ) as response:
+                if response.status in (400, 413, 415):
+                    raise PaperlessRejectedError(f"HTTP {response.status}")
+                _raise_for_status(response)
+                task_id = await response.json()
+        except (ClientError, TimeoutError) as err:
+            raise PaperlessConnectionError(str(err)) from err
+        except ValueError as err:
+            raise PaperlessError("Unexpected answer from Paperless") from err
+        if not isinstance(task_id, str):
+            raise PaperlessError("Unexpected answer from Paperless")
+        return task_id
+
+    async def upload_status(self, task_id: str) -> str:
+        """Return if an uploaded file is pending, a success, a failure or unknown.
+
+        A Paperless user without the permission to see tasks can still upload, so
+        this is no error.
+        """
+        try:
+            tasks = await self._get("tasks/", {"task_id": task_id})
+        except PaperlessForbiddenError:
+            return "unknown"
+        try:
+            status = tasks[0]["status"] if tasks else None
+        except (KeyError, TypeError) as err:
+            raise PaperlessError("Unexpected answer from Paperless") from err
+        if status == "SUCCESS":
+            return "success"
+        return "failure" if status in ("FAILURE", "REVOKED") else "pending"
+
     async def _get_json(self, path: str, params: Mapping[str, str]) -> dict[str, Any]:
+        data = await self._get(path, params)
+        if not isinstance(data, dict):
+            raise PaperlessError("Unexpected answer from Paperless")
+        return data
+
+    async def _get(self, path: str, params: Mapping[str, str]) -> Any:
         try:
             async with self._session.get(
                 f"{self._url}/api/{path}",
@@ -200,8 +273,6 @@ class PaperlessClient:
             raise PaperlessConnectionError(str(err)) from err
         except ValueError as err:
             raise PaperlessError("Unexpected answer from Paperless") from err
-        if not isinstance(data, dict):
-            raise PaperlessError("Unexpected answer from Paperless")
         self._api_version = int(version) if version.isdecimal() else 0
         return data
 

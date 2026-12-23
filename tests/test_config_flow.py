@@ -116,16 +116,21 @@ async def test_share(
     hass_admin_user: MockUser,
     hass_read_only_user: MockUser,
 ) -> None:
-    """Only users who do not have access anyway can be selected."""
+    """Only users who do not have access anyway can be selected; uploads are off."""
     await setup_entry(hass, entry)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
-    (selector,) = flow["data_schema"].schema.values()
+    selector, _ = flow["data_schema"].schema.values()
+    assert flow["data_schema"]({})["allow_upload"] is False
     offered = [option["value"] for option in selector.config["options"]]
     assert hass_read_only_user.id in offered
     assert hass_admin_user.id not in offered
 
     await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"shared_users": [hass_read_only_user.id]}
+        flow["flow_id"],
+        {"shared_users": [hass_read_only_user.id], "allow_upload": True},
     )
     await hass.async_block_till_done()
-    assert entry.options == {"shared_users": [hass_read_only_user.id]}
+    assert entry.options == {
+        "shared_users": [hass_read_only_user.id],
+        "allow_upload": True,
+    }

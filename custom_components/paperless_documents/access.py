@@ -8,7 +8,7 @@ from homeassistant.auth.models import User
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 
-from .const import CONF_SHARED_USERS, DOMAIN
+from .const import CONF_ALLOW_UPLOAD, CONF_SHARED_USERS, DOMAIN
 
 if TYPE_CHECKING:
     from . import PaperlessConfigEntry
@@ -17,6 +17,11 @@ if TYPE_CHECKING:
 def may_read(user: User, entry: ConfigEntry) -> bool:
     """Return if the user is an administrator or the connection is shared with them."""
     return user.is_admin or user.id in entry.options.get(CONF_SHARED_USERS, ())
+
+
+def may_upload(entry: ConfigEntry) -> bool:
+    """Return if those who may read the connection may also add documents."""
+    return entry.options.get(CONF_ALLOW_UPLOAD, False)
 
 
 @callback
