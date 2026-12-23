@@ -1,5 +1,20 @@
 # Änderungen
 
+## 1.2.0
+
+Im Paperless-Bereich lassen sich jetzt auch Dokumente hochladen, zum Beispiel ein PDF vom Handy.
+
+### Neu
+
+- Knopf zum **Hochladen** oben rechts im Paperless-Bereich, mit Rückmeldung, ob es geklappt hat
+- Schalter **Hochladen erlauben** pro Verbindung, unter **Einstellungen → Geräte & Dienste → Paperless Documents → Konfigurieren**. Er ist anfangs aus und gilt für alle, die Zugriff auf die Verbindung haben.
+
+### Hinweise
+
+- Der Paperless-Benutzer des API-Keys muss Dokumente hinzufügen dürfen. Paperless-ngx 2 prüft das nicht, dort verhindert nur der Schalter das Hochladen über Home Assistant.
+- Darf er auch Aufgaben ansehen, meldet der Paperless-Bereich, wann das Dokument verarbeitet ist, und aktualisiert die Liste.
+- Ein hochgeladenes Dokument gehört dem Paperless-Benutzer des API-Keys. Ob andere es sehen, bestimmen die Rechte in Paperless.
+
 ## 1.1.0
 
 Dokumente lassen sich jetzt auch nach Speicherpfad filtern.
