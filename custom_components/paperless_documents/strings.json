@@ -60,7 +60,11 @@
         "title": "Share {name}",
         "description": "Administrators always have access. The people selected here can read and download every document of this connection.",
         "data": {
-          "shared_users": "Shared with"
+          "shared_users": "Shared with",
+          "allow_upload": "Allow uploads"
+        },
+        "data_description": {
+          "allow_upload": "Administrators and the people selected above can then add documents through this connection. In Paperless, the user of the API key has to be allowed to add documents."
         }
       }
     }

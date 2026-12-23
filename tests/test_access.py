@@ -20,6 +20,7 @@ COMMANDS = (
     {"type": "paperless_documents/labels"},
     {"type": "paperless_documents/search"},
     {"type": "paperless_documents/document", "document_id": 7},
+    {"type": "paperless_documents/upload_status", "task_id": "task"},
 )
 
 
@@ -92,7 +93,12 @@ async def test_shared_and_revoked(
 
     await ws.send_json_auto_id({"type": "paperless_documents/connections"})
     assert (await ws.receive_json())["result"] == [
-        {"entry_id": entry.entry_id, "title": "Paperless", "available": True}
+        {
+            "entry_id": entry.entry_id,
+            "title": "Paperless",
+            "available": True,
+            "can_upload": False,
+        }
     ]
     await ws.send_json_auto_id(
         {"type": "paperless_documents/search", "entry_id": entry.entry_id}

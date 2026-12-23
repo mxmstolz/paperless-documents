@@ -15,7 +15,7 @@ from homeassistant.components.http.auth import async_sign_path
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 
-from .access import async_readable_entry, is_loaded, may_read
+from .access import async_readable_entry, is_loaded, may_read, may_upload
 from .api import (
     DocumentQuery,
     PaperlessAuthError,
@@ -40,6 +40,7 @@ def async_register_commands(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_labels)
     websocket_api.async_register_command(hass, ws_search)
     websocket_api.async_register_command(hass, ws_document)
+    websocket_api.async_register_command(hass, ws_upload_status)
 
 
 @websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/connections"})
@@ -57,6 +58,7 @@ def ws_connections(
                 "entry_id": entry.entry_id,
                 "title": entry.title,
                 "available": is_loaded(entry),
+                "can_upload": may_upload(entry),
             }
             for entry in hass.config_entries.async_entries(
                 DOMAIN, include_ignore=False, include_disabled=False
@@ -185,3 +187,19 @@ async def ws_document(
 ) -> dict[str, Any]:
     """Return a single document."""
     return await client.document(msg["document_id"])
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/upload_status",
+        vol.Required("entry_id"): str,
+        vol.Required("task_id"): str,
+    }
+)
+@websocket_api.async_response
+@_with_client
+async def ws_upload_status(
+    hass: HomeAssistant, client: PaperlessClient, msg: dict[str, Any]
+) -> dict[str, Any]:
+    """Return what became of an uploaded file."""
+    return {"status": await client.upload_status(msg["task_id"])}

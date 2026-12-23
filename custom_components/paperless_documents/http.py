@@ -1,15 +1,23 @@
-"""Passes document files from Paperless through to the browser."""
+"""Passes document files through between Paperless and the browser."""
 
 from __future__ import annotations
 
 from http import HTTPStatus
+from urllib.parse import unquote
 
 from aiohttp import ClientError, hdrs, web
 
 from homeassistant.components.http import KEY_HASS, KEY_HASS_USER, HomeAssistantView
 
-from .access import async_readable_entry, is_loaded
-from .api import PaperlessAuthError, PaperlessError, PaperlessNotFoundError
+from .access import async_readable_entry, is_loaded, may_upload
+from .api import (
+    PaperlessAuthError,
+    PaperlessConnectionError,
+    PaperlessError,
+    PaperlessForbiddenError,
+    PaperlessNotFoundError,
+    PaperlessRejectedError,
+)
 from .const import DOMAIN, LOGGER
 
 KINDS = ("preview", "thumb", "download")
@@ -89,3 +97,54 @@ class DocumentFileView(HomeAssistantView):
                 return response
             await response.write_eof()
             return response
+
+
+class DocumentUploadView(HomeAssistantView):
+    """Take a file and hand it over to Paperless."""
+
+    url = f"/api/{DOMAIN}/{{entry_id}}/upload"
+    name = f"api:{DOMAIN}:upload"
+
+    async def post(self, request: web.Request, entry_id: str) -> web.Response:
+        """Stream one file; the request consists of nothing else.
+
+        Unlike a form, it can be passed on without storing it or limiting its size.
+        """
+        hass = request.app[KEY_HASS]
+        entry = async_readable_entry(hass, request[KEY_HASS_USER], entry_id)
+        if entry is None:
+            return self._error(HTTPStatus.NOT_FOUND, "not_found")
+        if not may_upload(entry):
+            return self._error(HTTPStatus.FORBIDDEN, "upload_forbidden")
+        if not is_loaded(entry):
+            return self._error(HTTPStatus.SERVICE_UNAVAILABLE, "cannot_connect")
+        # A header, because addresses end up in the logs of proxies.
+        name = unquote(request.headers.get("X-File-Name", ""))
+        if not name:
+            return self._error(HTTPStatus.BAD_REQUEST, "upload_rejected")
+        if request.content_length is None:
+            return self._error(HTTPStatus.LENGTH_REQUIRED, "upload_rejected")
+
+        try:
+            task_id = await entry.runtime_data.upload(
+                name,
+                request.content_length,
+                request.content.iter_chunked(64 * 1024),
+            )
+        except PaperlessAuthError:
+            entry.async_start_reauth(hass)
+            return self._error(HTTPStatus.BAD_GATEWAY, "invalid_auth")
+        except PaperlessForbiddenError:
+            return self._error(HTTPStatus.FORBIDDEN, "upload_forbidden")
+        except PaperlessRejectedError:
+            return self._error(HTTPStatus.BAD_REQUEST, "upload_rejected")
+        except PaperlessConnectionError as err:
+            LOGGER.debug("Upload broke off: %s", err)
+            return self._error(HTTPStatus.BAD_GATEWAY, "cannot_connect")
+        except PaperlessError as err:
+            LOGGER.warning("Paperless did not take an upload: %s", err)
+            return self._error(HTTPStatus.BAD_GATEWAY, "paperless_error")
+        return self.json({"task_id": task_id})
+
+    def _error(self, status: HTTPStatus, code: str) -> web.Response:
+        return self.json({"code": code}, status)

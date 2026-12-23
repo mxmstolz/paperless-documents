@@ -29,7 +29,7 @@ Eine in Home Assistant angemeldete Person.
 _Avoid_: Benutzer (ohne Zusatz), Account
 
 **Freigabe**:
-Die Erlaubnis für einen einzelnen HA-Benutzer, die Dokumente einer Verbindung zu sehen. Administratoren brauchen keine Freigabe.
+Die Erlaubnis für einen einzelnen HA-Benutzer, die Dokumente einer Verbindung zu sehen und, falls für die Verbindung erlaubt, welche hochzuladen. Administratoren brauchen keine Freigabe.
 _Avoid_: Berechtigung, Rolle
 
 **Paperless-Bereich**:

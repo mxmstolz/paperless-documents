@@ -60,7 +60,11 @@
         "title": "{name} freigeben",
         "description": "Administratoren haben immer Zugriff. Die hier ausgewählten Personen können alle Dokumente dieser Verbindung lesen und herunterladen.",
         "data": {
-          "shared_users": "Freigegeben für"
+          "shared_users": "Freigegeben für",
+          "allow_upload": "Hochladen erlauben"
+        },
+        "data_description": {
+          "allow_upload": "Administratoren und die oben ausgewählten Personen können dann über diese Verbindung Dokumente hinzufügen. In Paperless muss der Benutzer des API-Keys Dokumente hinzufügen dürfen."
         }
       }
     }

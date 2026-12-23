@@ -148,6 +148,7 @@ class PaperlessDocumentsPanel extends LitElement {
     return html`
       <paperless-search-view ?hidden=${documentId !== undefined}
         .hass=${this.hass} .showMenu=${showMenu} .t=${t} .connections=${this._connections} .entryId=${entryId}
+        .canUpload=${this._connections.find(({ entry_id }) => entry_id === entryId).can_upload}
         .labels=${this._labels} .formatDate=${this.#formatDate}
         @open-document=${this.#open}
         @select-connection=${(ev) => this.#navigate(`/${ev.detail}`, true)}>

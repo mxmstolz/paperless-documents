@@ -26,6 +26,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .access import may_upload
 from .api import (
     PaperlessAuthError,
     PaperlessClient,
@@ -33,7 +34,7 @@ from .api import (
     PaperlessError,
     PaperlessForbiddenError,
 )
-from .const import CONF_SHARED_USERS, DOMAIN, LOGGER
+from .const import CONF_ALLOW_UPLOAD, CONF_SHARED_USERS, DOMAIN, LOGGER
 
 API_KEY_SELECTOR = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
 
@@ -163,12 +164,12 @@ class PaperlessDocumentsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class ShareOptionsFlow(OptionsFlowWithReload):
-    """Choose who besides the administrators may read the documents."""
+    """Choose who may read the documents, and if they may add some."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the users."""
+        """Ask for the users and the upload."""
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
@@ -194,7 +195,10 @@ class ShareOptionsFlow(OptionsFlowWithReload):
                             ],
                             multiple=True,
                         )
-                    )
+                    ),
+                    vol.Required(
+                        CONF_ALLOW_UPLOAD, default=may_upload(self.config_entry)
+                    ): bool,
                 }
             ),
             description_placeholders={"name": self.config_entry.title},

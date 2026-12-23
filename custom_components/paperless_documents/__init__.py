@@ -16,7 +16,7 @@ from homeassistant.loader import async_get_integration
 
 from .api import PaperlessAuthError, PaperlessClient, PaperlessError
 from .const import DOMAIN, STATIC_URL
-from .http import DocumentFileView
+from .http import DocumentFileView, DocumentUploadView
 from .panel import async_update_panel
 from .websocket import async_register_commands
 
@@ -35,6 +35,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     hass.data[DOMAIN] = static_url
     hass.http.register_view(DocumentFileView)
+    hass.http.register_view(DocumentUploadView)
     async_register_commands(hass)
     return True
 

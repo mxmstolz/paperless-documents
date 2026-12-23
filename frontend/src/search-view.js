@@ -1,9 +1,10 @@
 import { LitElement, css, html, nothing } from "lit";
 import { repeat } from "lit/directives/repeat.js";
-import { mdiClose, mdiFilterVariant, mdiInbox, mdiMagnify, mdiMenu } from "@mdi/js";
+import { mdiClose, mdiFilterVariant, mdiInbox, mdiMagnify, mdiMenu, mdiUpload } from "@mdi/js";
 import { errorText } from "./i18n.js";
 import { NO_FILTERS, countFilters, searchMessage } from "./query.js";
 import { icon, shared, tagStyle } from "./styles.js";
+import { processed, upload } from "./upload.js";
 
 const TYPING_PAUSE = 350;
 
@@ -15,6 +16,7 @@ class PaperlessSearchView extends LitElement {
     t: { attribute: false },
     connections: { attribute: false },
     entryId: { attribute: false },
+    canUpload: { attribute: false },
     labels: { attribute: false },
     formatDate: { attribute: false },
     _text: { state: true },
@@ -25,6 +27,7 @@ class PaperlessSearchView extends LitElement {
     _count: { state: true },
     _hasMore: { state: true },
     _loading: { state: true },
+    _uploading: { state: true },
     _error: { state: true },
   };
 
@@ -101,6 +104,39 @@ class PaperlessSearchView extends LitElement {
     this.#load(1);
   }
 
+  async #upload(file) {
+    const { hass, entryId, t } = this;
+    const values = { name: file.name };
+    let status;
+    this._uploading = true;
+    try {
+      const taskId = await upload(hass, entryId, file);
+      this._uploading = false;
+      this.#notify(t("upload_done", values));
+      status = await processed(hass, entryId, taskId, () => this.isConnected);
+    } catch (err) {
+      console.error("Paperless Documents:", err);
+      // Once handed over, only the news about the progress is missing.
+      if (this._uploading) this.#notify(`${t("upload_failed", values)} ${errorText(t, err)}`);
+      this._uploading = false;
+    }
+    if (status === "failure") this.#notify(t("upload_not_processed", values));
+    if (status === "success") {
+      this.#notify(t("upload_processed", values));
+      if (entryId === this.entryId) this.#load(1);
+    }
+  }
+
+  #notify(message) {
+    this.dispatchEvent(
+      new CustomEvent("hass-notification", {
+        detail: { message, duration: 8000 },
+        bubbles: true,
+        composed: true,
+      })
+    );
+  }
+
   #open(document) {
     this.dispatchEvent(new CustomEvent("open-document", { detail: document }));
   }
@@ -131,6 +167,18 @@ class PaperlessSearchView extends LitElement {
                   html`<option value=${entry_id} .selected=${entry_id === this.entryId}>${title}</option>`
               )}
             </select>`
+          : nothing}
+        ${this.canUpload
+          ? html`<button class="icon-button upload" ?disabled=${this._uploading}
+                aria-label=${t(this._uploading ? "uploading" : "upload")} title=${t("upload")}
+                @click=${() => this.renderRoot.querySelector("input[type=file]").click()}>
+                ${icon(mdiUpload)}
+              </button>
+              <input type="file" hidden @change=${(ev) => {
+                const [file] = ev.target.files;
+                ev.target.value = ""; // Or choosing the same file again does nothing.
+                if (file) this.#upload(file);
+              }} />`
           : nothing}
       </header>
       <div class="bar">
@@ -164,7 +212,7 @@ class PaperlessSearchView extends LitElement {
         </div>
         ${this._showFilters ? this.#renderFilters() : nothing}
       </div>
-      <div class="progress ${this._loading ? "active" : ""}"></div>
+      <div class="progress ${this._loading || this._uploading ? "active" : ""}"></div>
       <main aria-busy=${this._loading}>
         ${this._documents ? this.#renderDocuments(searching) : nothing}
         ${this._error
